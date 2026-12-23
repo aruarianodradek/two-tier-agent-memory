@@ -54,6 +54,21 @@ time:
 
 Main memory should reference the detail instead of copying it.
 
+### Pointer format
+
+A bare link is not enough. Each pointer should say when to load the detail:
+
+```markdown
+- **Project A**: current conclusion in one line.
+  - `LOAD IF`: schedule, preparation, or prior decisions are discussed.
+  - `REF`: `memory/secondary/project_a.md#schedule-and-prep`
+```
+
+Before answering, scan main memory for matching `LOAD IF` conditions. If one
+matches, read the referenced section instead of guessing. Keep file paths
+ASCII, include a section anchor or unique search tag, and limit each main-memory
+item to three lines: conclusion, `LOAD IF`, and `REF`.
+
 ## Maintenance cadence
 
 - **Wednesday:** move detail that leaked into main memory to secondary memory.
@@ -71,7 +86,9 @@ full review.
 
 Before semantic review, run deterministic checks:
 
-- main-memory size against the threshold
+- main-memory size against the threshold, plus an estimated token count for
+  visibility
+- main-memory items longer than three lines
 - exact duplicate lines across main and secondary memory
 - secret-like patterns, reporting file names only and never values
 - past dates in main memory for human or agent judgment
