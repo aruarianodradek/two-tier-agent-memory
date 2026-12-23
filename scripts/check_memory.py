@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Mechanical checks for two-tier agent memory.
+
+Reports file names for secret-like matches, never the matched values.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+SECRET_PATTERNS = [
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"(?i)(api[_-]?key|access[_-]?token|password)\s*[:=]\s*\S+"),
+]
+DATE_RE = re.compile(r"\b(20\d{2})-(\d{2})-(\d{2})\b")
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="ignore") if path.exists() else ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("main", type=Path)
+    parser.add_argument("secondary", type=Path)
+    parser.add_argument("--threshold-kb", type=int, default=25)
+    args = parser.parse_args()
+
+    main_text = read(args.main)
+    secondary_text = read(args.secondary)
+    size = len(main_text.encode("utf-8"))
+    print(f"main_size_bytes={size}")
+    print(f"threshold_bytes={args.threshold_kb * 1024}")
+    print(f"over_threshold={size > args.threshold_kb * 1024}")
+
+    lines = [line.strip() for line in (main_text + "\n" + secondary_text).splitlines()]
+    duplicates = [line for line, count in Counter(lines).items() if line and count > 1]
+    print(f"exact_duplicate_lines={len(duplicates)}")
+
+    for path, text in [(args.main, main_text), (args.secondary, secondary_text)]:
+        if any(pattern.search(text) for pattern in SECRET_PATTERNS):
+            print(f"secret_like_pattern_in={path}")
+
+    today = date.today()
+    past = []
+    for year, month, day in DATE_RE.findall(main_text):
+        try:
+            value = date(int(year), int(month), int(day))
+        except ValueError:
+            continue
+        if value < today:
+            past.append(value.isoformat())
+    print(f"past_dates_in_main={len(past)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
