@@ -12,3 +12,8 @@
 - **Commitment**: deadline and next action.
   - `LOAD IF`: preparation or schedule details are discussed.
   - `REF`: `memory/topics/example.md#schedule`
+
+## Dead Ends
+- **Approach**: failed because the closing condition could not be met.
+  - `LOAD IF`: a similar approach is proposed again.
+  - `REF`: `memory/submemory.md#dead-ends`
