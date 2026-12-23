@@ -69,6 +69,21 @@ matches, read the referenced section instead of guessing. Keep file paths
 ASCII, include a section anchor or unique search tag, and limit each main-memory
 item to three lines: conclusion, `LOAD IF`, and `REF`.
 
+### Dead ends stay visible
+
+Do not bury failed approaches entirely in secondary memory. Keep a one-line
+dead-end list in main memory, with a pointer to the full failure log:
+
+```markdown
+## Dead Ends
+- Approach X: failed because condition Y could not be closed.
+  - `LOAD IF`: a similar approach is proposed again.
+  - `REF`: `memory/secondary/project_a.md#dead-ends`
+```
+
+The headline prevents the next session from proudly retrying the same broken
+idea; the detail stays in secondary memory.
+
 ## Maintenance cadence
 
 - **Wednesday:** move detail that leaked into main memory to secondary memory.
