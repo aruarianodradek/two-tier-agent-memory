@@ -69,6 +69,18 @@ matches, read the referenced section instead of guessing. Keep file paths
 ASCII, include a section anchor or unique search tag, and limit each main-memory
 item to three lines: conclusion, `LOAD IF`, and `REF`.
 
+### Abstention
+
+Do not search secondary memory by default. If no `LOAD IF` condition matches,
+answer from main memory and the current conversation. Unrelated history
+pollutes context and costs tokens.
+
+### Epistemic state
+
+Tag durable claims by reliability: `hypothesis`, `unverified`, `verified`, or
+`refuted`. Usefulness is not evidence. Later reasoning must not silently depend
+on an `unverified` claim.
+
 ### Dead ends stay visible
 
 Do not bury failed approaches entirely in secondary memory. Keep a one-line
