@@ -38,6 +38,24 @@ def main() -> int:
     print(f"main_size_bytes={size}")
     print(f"threshold_bytes={args.threshold_kb * 1024}")
     print(f"over_threshold={size > args.threshold_kb * 1024}")
+    estimated_tokens = round(sum(0.25 if ord(ch) < 128 else 1.2 for ch in main_text))
+    print(f"estimated_main_tokens={estimated_tokens}")
+    long_items = 0
+    current = 0
+    for line in main_text.splitlines():
+        if line.startswith("- "):
+            if current > 3:
+                long_items += 1
+            current = 1
+        elif current and (line.startswith("  ") or line.startswith("\t")):
+            current += 1
+        elif current and line.strip():
+            if current > 3:
+                long_items += 1
+            current = 0
+    if current > 3:
+        long_items += 1
+    print(f"main_items_over_3_lines={long_items}")
 
     lines = [line.strip() for line in (main_text + "\n" + secondary_text).splitlines()]
     duplicates = [line for line, count in Counter(lines).items() if line and count > 1]
