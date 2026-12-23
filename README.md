@@ -73,7 +73,8 @@ item to three lines: conclusion, `LOAD IF`, and `REF`.
 
 Do not search secondary memory by default. If no `LOAD IF` condition matches,
 answer from main memory and the current conversation. Unrelated history
-pollutes context and costs tokens.
+pollutes context and costs tokens. Exception: immediately before creating a
+new proposal, check the relevant topic including archived rejection history.
 
 ### Epistemic state
 
