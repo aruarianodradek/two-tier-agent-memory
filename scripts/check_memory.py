@@ -22,7 +22,7 @@ DATE_RE = re.compile(r"\b(20\d{2})-(\d{2})-(\d{2})\b")
 
 
 def read(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="ignore") if path.exists() else ""
+    return path.read_text(encoding="utf-8", errors="ignore")
 
 
 def main() -> int:
@@ -32,8 +32,17 @@ def main() -> int:
     parser.add_argument("--threshold-kb", type=int, default=25)
     args = parser.parse_args()
 
+    if not args.main.is_file():
+        print(f"missing_main={args.main}")
+        return 1
+    if not args.secondary.exists():
+        print(f"missing_secondary={args.secondary}")
+        return 1
     main_text = read(args.main)
-    secondary_text = read(args.secondary)
+    secondary_files = [args.secondary] if args.secondary.is_file() else sorted(
+        path for path in args.secondary.rglob("*") if path.is_file()
+    )
+    secondary_text = "\n".join(read(path) for path in secondary_files)
     size = len(main_text.encode("utf-8"))
     print(f"main_size_bytes={size}")
     print(f"threshold_bytes={args.threshold_kb * 1024}")
@@ -61,9 +70,11 @@ def main() -> int:
     duplicates = [line for line, count in Counter(lines).items() if line and count > 1]
     print(f"exact_duplicate_lines={len(duplicates)}")
 
-    for path, text in [(args.main, main_text), (args.secondary, secondary_text)]:
-        if any(pattern.search(text) for pattern in SECRET_PATTERNS):
+    secret_found = False
+    for path in [args.main, *secondary_files]:
+        if any(pattern.search(read(path)) for pattern in SECRET_PATTERNS):
             print(f"secret_like_pattern_in={path}")
+            secret_found = True
 
     today = date.today()
     past = []
@@ -75,6 +86,9 @@ def main() -> int:
         if value < today:
             past.append(value.isoformat())
     print(f"past_dates_in_main={len(past)}")
+    if secret_found:
+        print("backup=stop")
+        return 1
     return 0
 
 
